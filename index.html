@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>働き方価値観クエスト｜中学3年キャリア教育</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- html2canvas (提出シートA4 PNG書き出し用) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Google Fonts: Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* タップ選択中のピタッと配置ハイライト */
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.85); }
+      50% { box-shadow: 0 0 0 6px rgba(79, 70, 229, 0.25); }
+    }
+    .card-selected {
+      animation: pulseRing 1.1s infinite;
+      border-color: #4f46e5 !important;
+      background-color: #eef2ff !important;
+      transform: scale(1.015);
+      z-index: 10;
+    }
+    .slot-ready {
+      border-style: solid !important;
+      border-color: #818cf8 !important;
+      background-color: rgba(224, 231, 255, 0.28) !important;
+      cursor: pointer;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.2s ease-out forwards;
+    }
+
+    /* A4縦ワークシート比率スタイル (794px x 1123px) */
+    .a4-paper {
+      width: 100%;
+      max-width: 794px;
+      min-height: 1123px;
+      background: #ffffff;
+    }
+
+    /* 印刷時（@media print）：A4縦1枚に提出シートのみ綺麗に出力 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header, #toast-container, #reset-modal, #peer-modal, #step-1, #step-2, #step-3, .no-print {
+        display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+      }
+      #step-4 {
+        display: block !important;
+        padding: 0 !important;
+      }
+      #submission-sheet-a4 {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        border: 2px solid #0f172a !important;
+        padding: 16px !important;
+        margin: 0 !important;
+        border-radius: 6px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/35 to-emerald-50/35">
+
+  <!-- =========================================================
+       ヘッダーナビゲーション（追従式・4ステップ＋リセット）
+       ========================================================= -->
+  <header class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-40 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      
+      <!-- タイトル -->
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i class="fa-solid fa-gem text-sm"></i>
+        </div>
+        <div>
+          <span class="text-[10px] font-extrabold text-indigo-600 block leading-none tracking-wide">中学3年 社会科・キャリア教育</span>
+          <h1 class="text-sm sm:text-base font-black text-slate-800 leading-tight">働き方価値観クエスト</h1>
+        </div>
+      </div>
+
+      <!-- ステップタブ -->
+      <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 w-full lg:w-auto justify-between lg:justify-start overflow-x-auto order-3 lg:order-2">
+        <button onclick="switchStep(1)" id="tab-1" class="step-tab flex-1 lg:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm whitespace-nowrap">
+          <i class="fa-solid fa-ranking-star"></i>
+          <span>STEP 1: マイランキング (目安5分)</span>
+        </button>
+        <button onclick="switchStep(2)" id="tab-2" class="step-tab flex-1 lg:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 whitespace-nowrap">
+          <i class="fa-solid fa-comments"></i>
+          <span>STEP 2: 班で話し合い (目安8分)</span>
+        </button>
+        <button onclick="switchStep(3)" id="tab-3" class="step-tab flex-1 lg:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 whitespace-nowrap">
+          <i class="fa-solid fa-building"></i>
+          <span>STEP 3: 会社選び (目安5分)</span>
+        </button>
+        <button onclick="switchStep(4)" id="tab-4" class="step-tab flex-1 lg:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 whitespace-nowrap">
+          <i class="fa-solid fa-file-lines"></i>
+          <span>提出シート (A4)</span>
+        </button>
+      </nav>
+
+      <!-- リセットボタン -->
+      <div class="order-2 lg:order-3">
+        <button onclick="openResetModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition flex items-center gap-1">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>リセット</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- トースト通知 -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-5 pt-3 pb-12 flex flex-col">
+
+    <!-- =========================================================
+         STEP 1: マイランキング (目安 5分)
+         ========================================================= -->
+    <section id="step-1" class="step-section animate-fade-in flex flex-col gap-3">
+      
+      <!-- コンパクト操作バー -->
+      <div class="bg-white rounded-2xl px-3.5 py-2.5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="bg-indigo-100 text-indigo-700 text-[11px] font-extrabold px-2 py-0.5 rounded-full">STEP 1・目安5分</span>
+          <p class="text-xs font-bold text-slate-700">
+            カードをタップ選択 → 順位枠をタップでピタッと配置！（ドラッグ＆▲▼ボタンも可）
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 bg-indigo-50 px-2.5 py-1 rounded-xl border border-indigo-200">
+            <label for="input-my-name" class="text-[11px] font-extrabold text-indigo-950 whitespace-nowrap">
+              <i class="fa-solid fa-user text-indigo-600 mr-1"></i>自分の名前:
+            </label>
+            <input type="text" id="input-my-name" oninput="handleMyNameInput()" placeholder="名前を入力"
+                   class="w-24 sm:w-28 text-xs px-2 py-0.5 rounded-lg border border-indigo-200 bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          </div>
+
+          <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
+            <button onclick="setRankingMode('quick')" id="btn-mode-quick" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-white shadow-sm transition">
+              時短モード (上位3つ＋最下位)
+            </button>
+            <button onclick="setRankingMode('full')" id="btn-mode-full" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">
+              フルモード (全9項目)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- コンパクト2カラム構成 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+        
+        <!-- 左カラム（7）：働く条件カードプール（3列グリッド）＋ ダイヤモンドランキング枠 -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          
+          <!-- 未配置カードプール（3列グリッド） -->
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200" ondragover="handleDragOver(event)" ondrop="handleDropOnPool(event)">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-extrabold text-slate-800">
+                <i class="fa-solid fa-hand-pointer text-indigo-600 mr-1"></i>働く条件（9項目・タップで選択）
+              </span>
+              <span id="pool-badge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">残り 9 枚</span>
+            </div>
+            <div id="card-pool" class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 min-h-[76px] p-2 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+              <!-- JS描画 -->
+            </div>
+          </div>
+
+          <!-- ダイヤモンドランキング枠 -->
+          <div class="bg-gradient-to-b from-slate-800 via-indigo-950 to-slate-900 rounded-2xl p-3.5 shadow-md text-white">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+              <span class="text-xs font-black text-amber-300 tracking-wide">
+                <i class="fa-solid fa-diamond mr-1"></i>理想の働き方ランキング
+              </span>
+              <span id="tap-guide-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-indigo-200">
+                上のカードをタップして選択
+              </span>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5">
+              <!-- 1位 -->
+              <div class="w-full max-w-[340px]">
+                <div class="text-center text-[11px] font-extrabold text-amber-300 leading-tight mb-0.5">
+                  <i class="fa-solid fa-crown mr-1"></i>1位（最も重要！）
+                </div>
+                <div id="slot-0" onclick="handleSlotTap(0)" ondragover="handleDragOver(event)" ondrop="handleDropOnSlot(event, 0)"
+                     class="rank-slot min-h-[46px] rounded-xl border-2 border-dashed border-amber-400/80 bg-white/10 flex items-center justify-center p-1 transition"></div>
+              </div>
+
+              <!-- 2位・3位 -->
+              <div class="w-full max-w-[660px] grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <div class="text-center text-[11px] font-extrabold text-sky-300 leading-tight mb-0.5">
+                    <i class="fa-solid fa-medal mr-1"></i>2位
+                  </div>
+                  <div id="slot-1" onclick="handleSlotTap(1)" ondragover="handleDragOver(event)" ondrop="handleDropOnSlot(event, 1)"
+                       class="rank-slot min-h-[46px] rounded-xl border-2 border-dashed border-sky-400/80 bg-white/10 flex items-center justify-center p-1 transition"></div>
+                </div>
+                <div>
+                  <div class="text-center text-[11px] font-extrabold text-sky-300 leading-tight mb-0.5">
+                    <i class="fa-solid fa-medal mr-1"></i>3位
+                  </div>
+                  <div id="slot-2" onclick="handleSlotTap(2)" ondragover="handleDragOver(event)" ondrop="handleDropOnSlot(event, 2)"
+                       class="rank-slot min-h-[46px] rounded-xl border-2 border-dashed border-sky-400/80 bg-white/10 flex items-center justify-center p-1 transition"></div>
+                </div>
+              </div>
+
+              <!-- 4位〜6位（フルモードのみ） -->
+              <div id="full-row-1" class="hidden w-full grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1.5 border-t border-white/10">
+                <div>
+                  <div class="text-center text-[10px] font-bold text-slate-300 mb-0.5">4位</div>
+                  <div id="slot-3" onclick="handleSlotTap(3)" ondragover="handleDragOver(event)" ondrop="handleDropOnSlot(event, 3)"
+                       class="rank-slot min-h-[42px] rounded-xl border-2 border-dashed border-slate-500 bg-white/5 flex items-center justify-center p-1 transition"></div>
+                </div>
+                <div>
+                  <div class="text-center text-[10px] font-bold text-slate-300 mb-0.5">5位</div>
+                  <div id="slot-4" onclick="handleSlotTap(4)" ondragover="handleDragOver(event)" ondrop="handleDropOnSlot(event, 4)"
+                       class="rank-slot min-h-[42px] rounded-xl border-2 border-dashed border-slate-500 bg-white/5 flex items-center justify-center p-1 transition"></div>
+                </div>
+                <div>
+                  <div class="text-center text-[10px] font-bold text-slate-300 mb-0.5">6位</div>
+                  <div id="slot-5" onclick="handleSlotTap(5)" ondragover="handleDragOver(event)" ondrop="handleDropOnSlot(event, 5)"
+                       class="rank-slot min-h-[42px] rounded-xl border-2 border-dashed border-slate-500 bg-white/5 flex items-center justify-center p-1 transition"></div>
+                </div>
+              </div>
+
+              <!-- 7位〜8位（フルモードのみ） -->
+              <div id="full-row-2" class="hidden w-full max-w-[660px] grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <div class="text-center text-[10px] font-bold text-slate-300 mb-0.5">7位</div>
+                  <div id="slot-6" onclick="handleSlotTap(6)" ondragover="handleDragOver(event)" ondrop="handleDropOnSlot(event, 6)"
+                       class="rank-slot min-h-[42px] rounded-xl border-2 border-dashed border-slate-500 bg-white/5 flex items-center justify-center p-1 transition"></div>
+                </div>
+                <div>
+                  <div class="text-center text-[10px] font-bold text-slate-300 mb-0.5">8位</div>
+                  <div id="slot-7" onclick="handleSlotTap(7)" ondragover="handleDragOver(event)" ondrop="handleDropOnSlot(event, 7)"
+                       class="rank-slot min-h-[42px] rounded-xl border-2 border-dashed border-slate-500 bg-white/5 flex items-center justify-center p-1 transition"></div>
+                </div>
+              </div>
+
+              <!-- 時短モード区切り -->
+              <div id="quick-divider" class="w-full max-w-[340px] flex items-center justify-center gap-2 text-slate-400 text-[11px] py-0.5">
+                <span class="h-px bg-slate-600 flex-grow"></span>
+                <span>4位〜8位は省略中（時短モード）</span>
+                <span class="h-px bg-slate-600 flex-grow"></span>
+              </div>
+
+              <!-- 最下位（9位） -->
+              <div class="w-full max-w-[340px]">
+                <div class="text-center text-[11px] font-extrabold text-rose-300 leading-tight mb-0.5">
+                  <i class="fa-solid fa-arrow-down mr-1"></i>最下位（あまり重視しない）
+                </div>
+                <div id="slot-8" onclick="handleSlotTap(8)" ondragover="handleDragOver(event)" ondrop="handleDropOnSlot(event, 8)"
+                     class="rank-slot min-h-[46px] rounded-xl border-2 border-dashed border-rose-400/80 bg-white/10 flex items-center justify-center p-1 transition"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右カラム（5）：選んだ理由メモ ＋ リアルタイム働き方タイプ診断 -->
+        <div class="lg:col-span-5 flex flex-col gap-3">
+          
+          <!-- 選んだ理由メモ（1位と最下位の2つのみ・例文なし） -->
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+            <h3 class="text-xs font-black text-slate-800 mb-2 flex items-center gap-1.5">
+              <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+              <span>選んだ理由メモ（話し合いで使います！）</span>
+            </h3>
+            <div class="space-y-2.5">
+              <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
+                <label for="reason-0" class="block text-xs font-extrabold text-amber-900 mb-1">
+                  <i class="fa-solid fa-crown text-amber-600 mr-1"></i>1位を選んだ理由（<span id="reason-label-0" class="underline">未選択</span>）
+                </label>
+                <textarea id="reason-0" rows="2" placeholder="ここに理由を入力" oninput="handleDataChange()"
+                          class="w-full text-xs p-2 rounded-lg border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-400 resize-y"></textarea>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200">
+                <label for="reason-8" class="block text-xs font-extrabold text-rose-900 mb-1">
+                  <i class="fa-solid fa-arrow-down text-rose-600 mr-1"></i>最下位を選んだ理由（<span id="reason-label-8" class="underline">未選択</span>）
+                </label>
+                <textarea id="reason-8" rows="2" placeholder="ここに理由を入力" oninput="handleDataChange()"
+                          class="w-full text-xs p-2 rounded-lg border border-rose-300 bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 resize-y"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- リアルタイム働き方タイプ診断 ＆ 日本型 vs 欧米型メーター -->
+          <div class="bg-gradient-to-br from-white to-indigo-50/80 rounded-2xl p-3.5 shadow-sm border-2 border-indigo-200">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-extrabold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full">
+                <i class="fa-solid fa-sparkles mr-1"></i>あなたの働き方タイプ診断
+              </span>
+              <span id="diag-status" class="text-[11px] font-bold text-slate-500">4枠完了で自動判定</span>
+            </div>
+            <div id="diag-body">
+              <div class="text-center py-3 text-slate-400">
+                <p class="text-xs font-bold leading-relaxed">
+                  1位・2位・3位・最下位の4枠を埋めると、<br>あなたの働き方タイプと日本型／欧米型の相性メーターが表示されます！
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 次へボタン -->
+          <button onclick="switchStep(2)" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <span>STEP 2: 班で話し合いへ進む (目安8分)</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         STEP 2: 班で話し合い (目安 8分・3〜5人班対応)
+         ========================================================= -->
+    <section id="step-2" class="step-section hidden animate-fade-in flex flex-col gap-3.5">
+      
+      <!-- 上部バー：班人数調整（3〜5人対応） -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="bg-emerald-100 text-emerald-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">STEP 2・目安8分（3〜5人班）</span>
+          <h2 class="text-sm sm:text-base font-black text-slate-800">班のメンバーとランキングを比べて話し合おう！</h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="member-count-text" class="text-xs font-extrabold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-xl">現在 4 名（3〜5名対応）</span>
+          <button onclick="addPeerSlot()" id="btn-add-peer" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-1">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>＋ メンバー枠を追加</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 班員比較カード（自分＋メンバー2〜4の最大5列・手入力モーダルで編集） -->
+      <div id="group-columns-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- JS描画 -->
+      </div>
+
+      <!-- 下部：話し合いテーマ（トークカード） -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border-2 border-amber-300">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xs shadow-xs">
+              <i class="fa-solid fa-comments"></i>
+            </span>
+            <h3 class="text-sm font-black text-slate-800">話し合いテーマ（トークカード）</h3>
+          </div>
+          <button onclick="toggleThemeList()" id="btn-toggle-themes" class="text-xs font-extrabold text-amber-800 bg-amber-100 hover:bg-amber-200 px-3 py-1 rounded-xl transition">
+            全テーマ一覧を見る
+          </button>
+        </div>
+
+        <!-- アクティブトークカード -->
+        <div class="bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200 rounded-xl p-3.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+          <div class="flex-grow">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span id="talk-theme-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500 text-white shadow-xs">
+                テーマ 1 / 5
+              </span>
+              <span id="talk-theme-tag" class="text-xs font-bold text-amber-900">まずは全員で発表！</span>
+            </div>
+            <p id="talk-theme-text" class="text-sm sm:text-base font-black text-slate-900 leading-snug">
+              それぞれの1位と最下位を選んだ理由を順番に発表しよう！
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 self-end md:self-center shrink-0">
+            <button onclick="prevTalkTheme()" class="px-3 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs shadow-xs transition">
+              <i class="fa-solid fa-chevron-left"></i> 前へ
+            </button>
+            <button onclick="nextTalkTheme()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shadow-sm active:scale-95 transition flex items-center gap-1">
+              <span>次のテーマへ</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 全テーマ一覧（展開式） -->
+        <div id="all-themes-list" class="hidden mt-3 pt-3 border-t border-amber-200/70 grid grid-cols-1 md:grid-cols-2 gap-2">
+          <!-- JS描画 -->
+        </div>
+      </div>
+
+      <!-- 次へ進むバー -->
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+        <p class="text-xs text-slate-700 font-bold">
+          <i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i>
+          班での話し合いが終わったら、各自の画面で「9つの会社・業種」から1社を選んでみよう！
+        </p>
+        <button onclick="switchStep(3)" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-sm transition shrink-0 flex items-center justify-center gap-1.5">
+          <span>STEP 3: 会社選びへ進む (目安5分)</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         STEP 3: 会社選び (目安 5分・9つの会社＆おすすめ自動判定)
+         ========================================================= -->
+    <section id="step-3" class="step-section hidden animate-fade-in flex flex-col gap-3.5">
+      
+      <!-- 上部案内バー -->
+      <div class="bg-white rounded-2xl px-3.5 py-2.5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="bg-purple-100 text-purple-700 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">STEP 3・目安5分（個人活動）</span>
+          <h2 class="text-sm font-black text-slate-800">9つの会社・業種から1社を選び、理由を書こう！</h2>
+        </div>
+        <div class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-xl border border-indigo-200">
+          <i class="fa-solid fa-star text-amber-500 mr-1"></i>
+          マイランキングに一番近い会社にバッジが表示されます（それ以外を選んでもOK！）
+        </div>
+      </div>
+
+      <!-- 左右レイアウト：左（8）に9社カード、右（4）に選択中プレビュー＆理由入力 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+        
+        <!-- 左（8）：9つの会社・業種カードグリッド -->
+        <div id="companies-grid" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <!-- JS描画 -->
+        </div>
+
+        <!-- 右（4）：選択中の会社詳細 ＆ 選んだ理由入力（追従） -->
+        <div class="lg:col-span-4 lg:sticky lg:top-16 bg-white rounded-2xl p-4 shadow-md border-2 border-indigo-200 flex flex-col gap-3">
+          <div>
+            <span class="text-[11px] font-extrabold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full inline-block mb-1.5">
+              あなたが選んだ会社・業種
+            </span>
+            <div id="selected-company-preview" class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+              <p class="text-xs text-slate-500 font-bold py-4 text-center">
+                左の9つの選択肢から1社をクリックして選んでください
+              </p>
+            </div>
+            <div id="recommendation-compare-note" class="mt-2 text-[11px] font-bold text-slate-600 leading-snug"></div>
+          </div>
+
+          <div>
+            <label for="job-reason-input" class="block text-xs font-black text-slate-800 mb-1">
+              <i class="fa-solid fa-pen text-indigo-600 mr-1"></i>この会社を選んだ理由と今日の話し合いを通して考えたことを記入してください。
+            </label>
+            <textarea id="job-reason-input" rows="4" placeholder="ここに理由を入力" oninput="handleDataChange()"
+                      class="w-full text-xs p-2.5 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-y leading-relaxed"></textarea>
+          </div>
+
+          <button onclick="switchStep(4)" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-file-circle-check"></i>
+            <span>提出シート (A4) を確認する</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         STEP 4: 提出シート (A4縦1枚レイアウト ＆ PNG保存・印刷)
+         ========================================================= -->
+    <section id="step-4" class="step-section hidden animate-fade-in pb-6">
+      
+      <!-- 操作パネル＆生徒情報入力（印刷時非表示） -->
+      <div class="no-print max-w-[794px] mx-auto bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 mb-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-amber-100 text-amber-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">提出用A4シート</span>
+            <h2 class="text-sm sm:text-base font-black text-slate-800">先生提出用レポートシート</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportSheetAsPNG()" id="btn-export-png" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-image"></i>
+              <span>PNG画像として保存</span>
+            </button>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-print"></i>
+              <span>印刷 / PDF保存</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
+          <div>
+            <label for="input-class" class="block text-[11px] font-extrabold text-slate-600 mb-0.5">クラス</label>
+            <input type="text" id="input-class" oninput="handleDataChange()" placeholder="例：3年2組"
+                   class="w-full text-xs px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          </div>
+          <div>
+            <label for="input-number" class="block text-[11px] font-extrabold text-slate-600 mb-0.5">番号</label>
+            <input type="text" id="input-number" oninput="handleDataChange()" placeholder="例：15"
+                   class="w-full text-xs px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          </div>
+          <div>
+            <label for="input-sheet-name" class="block text-[11px] font-extrabold text-slate-600 mb-0.5">氏名</label>
+            <input type="text" id="input-sheet-name" oninput="handleSheetNameInput()" placeholder="氏名を入力"
+                   class="w-full text-xs px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          </div>
+        </div>
+      </div>
+
+      <!-- ★ A4縦1枚 提出シート本体（794px × 1123px比率の美しいワークシート） ★ -->
+      <div id="submission-sheet-a4" class="a4-paper mx-auto rounded-2xl shadow-md border-2 border-slate-800 p-6 sm:p-7 text-slate-900 flex flex-col justify-between">
+        
+        <div>
+          <!-- シートヘッダー：タイトルは常に1行固定（whitespace-nowrap）、クラス・番号・氏名と干渉しない配置 -->
+          <div class="border-b-2 border-slate-900 pb-3 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div class="min-w-0 shrink-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-[10px] font-black bg-slate-900 text-white px-2 py-0.5 rounded">中学3年 社会科・キャリア教育</span>
+                <span id="sheet-date-text" class="text-[11px] font-bold text-slate-500"></span>
+              </div>
+              <h3 class="text-[17px] sm:text-[19px] font-black text-slate-900 tracking-tight whitespace-nowrap leading-tight">
+                「理想の働き方」価値観＆会社選びレポート
+              </h3>
+            </div>
+            <div class="text-xs font-black bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-400 whitespace-nowrap shrink-0 self-start sm:self-end">
+              <span id="sheet-student-line">クラス：＿＿＿＿　番号：＿＿　氏名：＿＿＿＿＿＿＿＿</span>
+            </div>
+          </div>
+
+          <!-- セクション1：マイランキング ＆ タイプ診断・日本型/欧米型メーター -->
+          <div class="mb-5">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-black flex items-center justify-center">1</span>
+              <h4 class="text-sm font-black text-slate-900 tracking-wide">マイランキング ＆ 働き方タイプ診断</h4>
+              <span class="h-px bg-slate-300 flex-grow"></span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
+              <!-- 左：ランキング一覧（均一高さ＆2段構成で揃えたカード） -->
+              <div id="sheet-ranking-container" class="md:col-span-7 bg-slate-50 border border-slate-300 rounded-xl p-3 flex flex-col justify-center gap-2">
+                <!-- JS描画 -->
+              </div>
+
+              <!-- 右：タイプ診断＆日本型/欧米型メーター -->
+              <div class="md:col-span-5 bg-indigo-50/60 border border-indigo-200 rounded-xl p-3.5 flex flex-col justify-between">
+                <div>
+                  <span class="text-[10px] font-black text-indigo-700 tracking-wider block">● あなたの働き方タイプ</span>
+                  <div id="sheet-diag-title" class="text-base font-black text-slate-900 mt-0.5 mb-1.5">未診断</div>
+                  <p id="sheet-diag-desc" class="text-xs text-slate-700 leading-relaxed">STEP 1で4枠以上配置すると自動表示されます。</p>
+                </div>
+
+                <div class="mt-3 pt-2.5 border-t border-indigo-200">
+                  <span class="text-[10px] font-black text-slate-600 block mb-1">● 雇用制度の相性（日本型 vs 欧米型）</span>
+                  <div id="sheet-diag-meter-box" class="bg-white p-2 rounded-lg border border-indigo-200">
+                    <div id="sheet-diag-ratio" class="text-xs font-black text-indigo-950 text-center">日本型 --% ／ 欧米型 --%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- セクション2：1位と最下位を選んだ理由 -->
+          <div class="mb-5">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-black flex items-center justify-center">2</span>
+              <h4 class="text-sm font-black text-slate-900 tracking-wide">「1位」と「最下位」を選んだ理由</h4>
+              <span class="h-px bg-slate-300 flex-grow"></span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div class="border border-amber-400 bg-amber-50/35 rounded-xl p-3.5">
+                <div class="text-xs font-black text-amber-950 pb-1.5 mb-1.5 border-b border-amber-200 flex items-center justify-between">
+                  <span>👑 1位を選んだ理由</span>
+                  <span id="sheet-reason-head-0" class="bg-amber-200/80 px-2 py-0.5 rounded text-[11px]">未選択</span>
+                </div>
+                <p id="sheet-reason-body-0" class="text-xs text-slate-800 min-h-[82px] whitespace-pre-wrap leading-relaxed">（未入力）</p>
+              </div>
+
+              <div class="border border-rose-300 bg-rose-50/35 rounded-xl p-3.5">
+                <div class="text-xs font-black text-rose-950 pb-1.5 mb-1.5 border-b border-rose-200 flex items-center justify-between">
+                  <span>⬇️ 最下位を選んだ理由</span>
+                  <span id="sheet-reason-head-8" class="bg-rose-200/80 px-2 py-0.5 rounded text-[11px]">未選択</span>
+                </div>
+                <p id="sheet-reason-body-8" class="text-xs text-slate-800 min-h-[82px] whitespace-pre-wrap leading-relaxed">（未入力）</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- セクション3：会社選びの決断と振り返り -->
+          <div>
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-black flex items-center justify-center">3</span>
+              <h4 class="text-sm font-black text-slate-900 tracking-wide">会社選びの決断と振り返り</h4>
+              <span class="h-px bg-slate-300 flex-grow"></span>
+            </div>
+
+            <div class="border-2 border-slate-300 bg-slate-50/70 rounded-xl p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-300">
+                <div>
+                  <span class="text-[10px] font-black text-slate-500 block">選択した会社・業種</span>
+                  <span id="sheet-job-title" class="text-base sm:text-lg font-black text-indigo-950">（STEP 3で未選択）</span>
+                </div>
+                <span id="sheet-job-match-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-200 text-slate-700">
+                  選択状況：未選択
+                </span>
+              </div>
+
+              <!-- 選んだ会社の特徴とジレンマ要約 -->
+              <div id="sheet-job-traits" class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3 text-[11px]">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-emerald-950">
+                  <span class="font-black">◎ 特徴・メリット：</span><span id="sheet-job-pros">―</span>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 text-rose-950">
+                  <span class="font-black">△ ジレンマ・注意点：</span><span id="sheet-job-cons">―</span>
+                </div>
+              </div>
+
+              <div>
+                <span class="text-xs font-black text-slate-800 block mb-1">この会社を選んだ理由と今日の話し合いを通して考えたことを記入してください。</span>
+                <p id="sheet-job-reason-text" class="text-xs text-slate-900 min-h-[115px] bg-white p-3 rounded-xl border border-slate-300 whitespace-pre-wrap leading-relaxed">（未入力）</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- シートフッター -->
+        <div class="mt-5 pt-2.5 border-t border-slate-300 flex items-center justify-between text-[10px] font-bold text-slate-500">
+          <span>働き方価値観クエスト｜中学3年キャリア教育・社会科ワークシート</span>
+          <span>※働く条件にはそれぞれメリットとジレンマがあり、どれを選んでも正解です。</span>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       STEP 2: 班メンバー手入力モーダル
+       ========================================================= -->
+  <div id="peer-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl animate-fade-in">
+      <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
+        <h3 id="peer-modal-title" class="text-base font-black text-slate-800">班メンバーのランキング入力</h3>
+        <button type="button" onclick="closePeerModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-sm flex items-center justify-center">×</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="modal-peer-name" class="block text-xs font-extrabold text-slate-700 mb-1">メンバーの名前</label>
+          <input type="text" id="modal-peer-name" placeholder="名前を入力"
+                 class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        </div>
+
+        <div class="grid grid-cols-1 gap-2">
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-2">
+            <label for="modal-peer-r0" class="block text-[11px] font-extrabold text-amber-900 mb-1">👑 1位</label>
+            <select id="modal-peer-r0" onchange="refreshPeerModalSelects()" class="w-full text-xs font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+          </div>
+          <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-2">
+            <label for="modal-peer-r1" class="block text-[11px] font-extrabold text-sky-900 mb-1">🥈 2位</label>
+            <select id="modal-peer-r1" onchange="refreshPeerModalSelects()" class="w-full text-xs font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+          </div>
+          <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-2">
+            <label for="modal-peer-r2" class="block text-[11px] font-extrabold text-sky-900 mb-1">🥉 3位</label>
+            <select id="modal-peer-r2" onchange="refreshPeerModalSelects()" class="w-full text-xs font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+          </div>
+          <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-2">
+            <label for="modal-peer-r8" class="block text-[11px] font-extrabold text-rose-900 mb-1">⬇️ 最下位</label>
+            <select id="modal-peer-r8" onchange="refreshPeerModalSelects()" class="w-full text-xs font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 mt-4">
+        <button type="button" onclick="closePeerModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          キャンセル
+        </button>
+        <button type="button" onclick="savePeerModal()" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+          保存して反映する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       カスタム確認モーダル（window.confirm不使用）
+       ========================================================= -->
+  <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-fade-in text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 text-xl flex items-center justify-center mx-auto mb-3">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="text-base font-black text-slate-800 mb-1.5">データをリセットしますか？</h3>
+      <p class="text-xs text-slate-600 mb-5 leading-relaxed">
+        これまでに入力したランキング・理由メモ・班メンバー情報・選んだ会社がすべて初期化されます。
+      </p>
+      <div class="flex gap-2.5 justify-center">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          キャンセル
+        </button>
+        <button onclick="executeFullReset()" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JavaScript アプリケーション本体
+       ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. 働く条件 9項目マスターデータ
+    // ---------------------------------------------------------
+    const WORK_CONDITIONS = [
+      {
+        id: 'stable',
+        title: '①安定',
+        desc: '給料が安定し、年々増えていく',
+        cardStyle: 'bg-blue-50 border-blue-300',
+        mScore: 2,
+        jScore: 0
+      },
+      {
+        id: 'ability',
+        title: '②能力',
+        desc: '自分の能力や専門性を活かせる',
+        cardStyle: 'bg-amber-50 border-amber-300',
+        mScore: 0,
+        jScore: 2
+      },
+      {
+        id: 'passion',
+        title: '③好き',
+        desc: '自分の興味や好きなことができる',
+        cardStyle: 'bg-rose-50 border-rose-300',
+        mScore: 0,
+        jScore: 2
+      },
+      {
+        id: 'holiday',
+        title: '④勤務時間と休暇',
+        desc: '残業が少なく、休みを取りやすい',
+        cardStyle: 'bg-emerald-50 border-emerald-300',
+        mScore: 1,
+        jScore: 1
+      },
+      {
+        id: 'relocation',
+        title: '⑤異動・転勤✕',
+        desc: '住む場所や職場が変わらない',
+        cardStyle: 'bg-teal-50 border-teal-300',
+        mScore: -1,
+        jScore: 2
+      },
+      {
+        id: 'flexible',
+        title: '⑥多様な働き方',
+        desc: 'フレックスやテレワークができる',
+        cardStyle: 'bg-purple-50 border-purple-300',
+        mScore: 0,
+        jScore: 2
+      },
+      {
+        id: 'lifetime',
+        title: '⑦終身',
+        desc: '定年まで同じ会社で長く働ける',
+        cardStyle: 'bg-indigo-50 border-indigo-300',
+        mScore: 3,
+        jScore: 0
+      },
+      {
+        id: 'white',
+        title: '⑧ホワイト',
+        desc: '社内の風通しが良く、ハラスメントがない',
+        cardStyle: 'bg-sky-50 border-sky-300',
+        mScore: 1,
+        jScore: 1
+      },
+      {
+        id: 'reputation',
+        title: '⑨印象',
+        desc: '世間からのイメージや評判が良い',
+        cardStyle: 'bg-slate-100 border-slate-300',
+        mScore: 2,
+        jScore: 0
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 2. STEP 3: 9つの会社・業種データ
+    // ---------------------------------------------------------
+    const COMPANIES = [
+      {
+        id: 'comp_it',
+        name: 'IT・Webベンチャー',
+        category: 'ジョブ型・実力＆自由',
+        badgeStyle: 'bg-amber-100 text-amber-800',
+        pros: '能力給・フルリモート・好きな開発に挑戦できる！',
+        cons: '実力主義で競争が激しく、終身雇用の保証はない。',
+        tags: ['ability', 'flexible', 'passion'],
+        tradeoffs: ['lifetime', 'stable']
+      },
+      {
+        id: 'comp_infra',
+        name: 'インフラ・鉄道大手',
+        category: 'メンバーシップ型・安定基盤',
+        badgeStyle: 'bg-blue-100 text-blue-800',
+        pros: '高い安定・終身雇用・世間の信頼が抜群！',
+        cons: '全国転勤や年功序列あり（若手の昇給は緩やか）。',
+        tags: ['stable', 'lifetime', 'reputation'],
+        tradeoffs: ['relocation', 'ability']
+      },
+      {
+        id: 'comp_civil',
+        name: '公務員・市役所',
+        category: '安定・地域密着',
+        badgeStyle: 'bg-emerald-100 text-emerald-800',
+        pros: '安定収入・残業少なめ・転勤なしで地域に貢献！',
+        cons: '仕事の自由度は低めで、成果による急な昇給はない。',
+        tags: ['stable', 'holiday', 'relocation', 'lifetime'],
+        tradeoffs: ['flexible', 'ability']
+      },
+      {
+        id: 'comp_consulting',
+        name: '外資系コンサル・商社',
+        category: 'ハイキャリア・実力主義',
+        badgeStyle: 'bg-purple-100 text-purple-800',
+        pros: '圧倒的な高収入・実力主義・有名企業でステータスが高い！',
+        cons: '長時間労働や激しいプレッシャー、転勤・出張が多い。',
+        tags: ['ability', 'reputation'],
+        tradeoffs: ['holiday', 'white', 'relocation']
+      },
+      {
+        id: 'comp_maker',
+        name: '老舗ものづくりメーカー',
+        category: '長期雇用・ホワイト環境',
+        badgeStyle: 'bg-indigo-100 text-indigo-800',
+        pros: '終身雇用・ホワイトな職場環境・福利厚生が充実！',
+        cons: '全国の工場や支社への部署異動や転勤がある。',
+        tags: ['lifetime', 'white', 'stable'],
+        tradeoffs: ['relocation', 'flexible']
+      },
+      {
+        id: 'comp_medical',
+        name: '地域密着の福祉・医療法人',
+        category: 'やりがい・地元定着',
+        badgeStyle: 'bg-teal-100 text-teal-800',
+        pros: '人の役に立つやりがいが大きく、転勤なしで働ける！',
+        cons: '夜勤やシフト勤務があり、給与の伸びは緩やか。',
+        tags: ['passion', 'relocation', 'white'],
+        tradeoffs: ['holiday', 'ability']
+      },
+      {
+        id: 'comp_entame',
+        name: 'クリエイティブ・エンタメ制作',
+        category: '好きなこと追求・クリエイティブ',
+        badgeStyle: 'bg-rose-100 text-rose-800',
+        pros: '好きなこと・クリエイティブな仕事に没頭できる！',
+        cons: '発売・公開前の繁忙期の残業や成果評価の厳しさがある。',
+        tags: ['passion', 'flexible', 'ability'],
+        tradeoffs: ['holiday', 'stable']
+      },
+      {
+        id: 'comp_retail',
+        name: '大手小売・流通チェーン',
+        category: '実力昇格・全国展開',
+        badgeStyle: 'bg-sky-100 text-sky-800',
+        pros: '若いうちから店長など実力次第で昇格・有名ブランド！',
+        cons: '土日勤務や全国への転勤が多い。',
+        tags: ['ability', 'reputation'],
+        tradeoffs: ['holiday', 'relocation']
+      },
+      {
+        id: 'comp_agritech',
+        name: '環境・アグリスタートアップ',
+        category: '社会課題解決・柔軟な働き方',
+        badgeStyle: 'bg-lime-100 text-lime-800',
+        pros: '社会課題解決のやりがい・フレックスやリモートなど多様な働き方！',
+        cons: '設立間もないため経営の安定性はまだ発展途上。',
+        tags: ['passion', 'flexible', 'white'],
+        tradeoffs: ['stable', 'lifetime']
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 3. 状態管理 ＆ localStorage自動保存
+    // ---------------------------------------------------------
+    const STORAGE_KEY = 'work_values_quest_v5';
+
+    function createInitialPeers() {
+      return [
+        { id: 'peer_2', name: '', ranks: { 0: '', 1: '', 2: '', 8: '' } },
+        { id: 'peer_3', name: '', ranks: { 0: '', 1: '', 2: '', 8: '' } },
+        { id: 'peer_4', name: '', ranks: { 0: '', 1: '', 2: '', 8: '' } }
+      ];
+    }
+
+    function getDefaultState() {
+      return {
+        currentStep: 1,
+        mode: 'quick', // 'quick' | 'full'
+        myName: '',
+        slots: Array(9).fill(null), // 0:1位, 1:2位, 2:3位, 3..7:4~8位, 8:最下位
+        reason0: '',
+        reason8: '',
+        peers: createInitialPeers(), // 自分＋2〜4名（計3〜5名）
+        selectedCompanyId: null,
+        jobReason: '',
+        studentClass: '',
+        studentNumber: ''
+      };
+    }
+
+    let state = getDefaultState();
+    let selectedCardId = null;
+    let currentThemeIndex = 0;
+    let editingPeerId = null;
+    let showAllThemes = false;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage保存エラー:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...getDefaultState(), ...parsed };
+          if (!Array.isArray(state.slots) || state.slots.length !== 9) {
+            state.slots = Array(9).fill(null);
+          }
+          if (!Array.isArray(state.peers) || state.peers.length < 2) {
+            state.peers = createInitialPeers();
+          }
+        }
+      } catch (e) {
+        state = getDefaultState();
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 4. 初期化・共通ユーティリティ
+    // ---------------------------------------------------------
+    window.onload = function () {
+      loadState();
+      syncAllInputs();
+      applyModeUI();
+      renderStep1();
+      renderStep2();
+      renderStep3();
+      renderSubmissionSheet();
+      switchStep(state.currentStep || 1, false);
+    };
+
+    function syncAllInputs() {
+      document.getElementById('input-my-name').value = state.myName || '';
+      document.getElementById('input-sheet-name').value = state.myName || '';
+      document.getElementById('reason-0').value = state.reason0 || '';
+      document.getElementById('reason-8').value = state.reason8 || '';
+      document.getElementById('job-reason-input').value = state.jobReason || '';
+      document.getElementById('input-class').value = state.studentClass || '';
+      document.getElementById('input-number').value = state.studentNumber || '';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bgMap = {
+        info: 'bg-slate-800 text-white',
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-500 text-slate-950'
+      };
+      el.className = `${bgMap[type] || bgMap.info} px-3.5 py-2 rounded-xl shadow-lg text-xs font-extrabold animate-fade-in pointer-events-auto`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s';
+        setTimeout(() => el.remove(), 220);
+      }, 2200);
+    }
+
+    function switchStep(stepNum, shouldSave = true) {
+      selectedCardId = null;
+      state.currentStep = stepNum;
+
+      document.querySelectorAll('.step-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`step-${stepNum}`).classList.remove('hidden');
+
+      for (let i = 1; i <= 4; i++) {
+        const tab = document.getElementById(`tab-${i}`);
+        if (i === stepNum) {
+          tab.className = 'step-tab flex-1 lg:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm whitespace-nowrap';
+        } else {
+          tab.className = 'step-tab flex-1 lg:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 whitespace-nowrap';
+        }
+      }
+
+      if (stepNum === 1) renderStep1();
+      if (stepNum === 2) renderStep2();
+      if (stepNum === 3) renderStep3();
+      if (stepNum === 4) renderSubmissionSheet();
+
+      if (shouldSave) saveState();
+    }
+
+    function handleMyNameInput() {
+      const val = document.getElementById('input-my-name').value;
+      state.myName = val;
+      document.getElementById('input-sheet-name').value = val;
+      renderStep2();
+      renderSubmissionSheet();
+      saveState();
+    }
+
+    function handleSheetNameInput() {
+      const val = document.getElementById('input-sheet-name').value;
+      state.myName = val;
+      document.getElementById('input-my-name').value = val;
+      renderStep2();
+      renderSubmissionSheet();
+      saveState();
+    }
+
+    function handleDataChange() {
+      state.reason0 = document.getElementById('reason-0').value;
+      state.reason8 = document.getElementById('reason-8').value;
+      state.jobReason = document.getElementById('job-reason-input').value;
+      state.studentClass = document.getElementById('input-class').value;
+      state.studentNumber = document.getElementById('input-number').value;
+
+      renderSubmissionSheet();
+      saveState();
+    }
+
+    // ---------------------------------------------------------
+    // 5. STEP 1: マイランキング操作（安全配列変換・タップ配置・D&D・▲▼）
+    // ---------------------------------------------------------
+    function setRankingMode(newMode) {
+      if (state.mode === newMode) return;
+      state.mode = newMode;
+      selectedCardId = null;
+
+      // 重複・消失を防ぐ安全な配列再構築
+      const seen = new Set();
+      const cleaned = Array(9).fill(null);
+      const validIds = new Set(WORK_CONDITIONS.map(c => c.id));
+
+      for (let i = 0; i < 9; i++) {
+        const cid = state.slots[i];
+        if (cid && validIds.has(cid) && !seen.has(cid)) {
+          if (newMode === 'quick' && i >= 3 && i <= 7) continue;
+          cleaned[i] = cid;
+          seen.add(cid);
+        }
+      }
+      state.slots = cleaned;
+
+      applyModeUI();
+      renderStep1();
+      renderStep2();
+      renderStep3();
+      renderSubmissionSheet();
+      saveState();
+    }
+
+    function applyModeUI() {
+      const btnQ = document.getElementById('btn-mode-quick');
+      const btnF = document.getElementById('btn-mode-full');
+      const row1 = document.getElementById('full-row-1');
+      const row2 = document.getElementById('full-row-2');
+      const div = document.getElementById('quick-divider');
+
+      if (state.mode === 'quick') {
+        btnQ.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-white shadow-sm transition';
+        btnF.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+        row1.classList.add('hidden');
+        row2.classList.add('hidden');
+        div.classList.remove('hidden');
+      } else {
+        btnF.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shadow-sm transition';
+        btnQ.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+        row1.classList.remove('hidden');
+        row2.classList.remove('hidden');
+        div.classList.add('hidden');
+      }
+    }
+
+    function getActiveSlotIndices() {
+      return state.mode === 'quick' ? [0, 1, 2, 8] : [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    }
+
+    function toggleSelectCard(cardId, event) {
+      if (event) event.stopPropagation();
+      selectedCardId = (selectedCardId === cardId) ? null : cardId;
+      renderStep1();
+    }
+
+    function handleSlotTap(targetSlotIdx) {
+      if (!selectedCardId) {
+        if (state.slots[targetSlotIdx]) {
+          selectedCardId = state.slots[targetSlotIdx];
+          renderStep1();
+        }
+        return;
+      }
+
+      const sourceSlotIdx = state.slots.indexOf(selectedCardId);
+      const existingAtTarget = state.slots[targetSlotIdx];
+
+      if (sourceSlotIdx === targetSlotIdx) {
+        selectedCardId = null;
+        renderStep1();
+        return;
+      }
+
+      if (sourceSlotIdx !== -1) {
+        state.slots[targetSlotIdx] = selectedCardId;
+        state.slots[sourceSlotIdx] = existingAtTarget;
+      } else {
+        state.slots[targetSlotIdx] = selectedCardId;
+      }
+
+      selectedCardId = null;
+      renderStep1();
+      renderStep2();
+      renderStep3();
+      renderSubmissionSheet();
+      saveState();
+    }
+
+    function handleDragStart(event, cardId) {
+      selectedCardId = cardId;
+      if (event.dataTransfer) {
+        event.dataTransfer.setData('text/plain', cardId);
+      }
+    }
+
+    function handleDragOver(event) {
+      event.preventDefault();
+    }
+
+    function handleDropOnSlot(event, targetSlotIdx) {
+      event.preventDefault();
+      const cid = (event.dataTransfer && event.dataTransfer.getData('text/plain')) || selectedCardId;
+      if (!cid) return;
+      selectedCardId = cid;
+      handleSlotTap(targetSlotIdx);
+    }
+
+    function handleDropOnPool(event) {
+      event.preventDefault();
+      const cid = (event.dataTransfer && event.dataTransfer.getData('text/plain')) || selectedCardId;
+      if (!cid) return;
+      const idx = state.slots.indexOf(cid);
+      if (idx !== -1) {
+        clearSlot(idx);
+      }
+      selectedCardId = null;
+      renderStep1();
+    }
+
+    function moveSlot(slotIdx, direction, event) {
+      if (event) event.stopPropagation();
+      const activeIndices = getActiveSlotIndices();
+      const pos = activeIndices.indexOf(slotIdx);
+      const targetPos = pos + direction;
+      if (pos === -1 || targetPos < 0 || targetPos >= activeIndices.length) return;
+
+      const targetSlotIdx = activeIndices[targetPos];
+      const temp = state.slots[slotIdx];
+      state.slots[slotIdx] = state.slots[targetSlotIdx];
+      state.slots[targetSlotIdx] = temp;
+
+      renderStep1();
+      renderStep2();
+      renderStep3();
+      renderSubmissionSheet();
+      saveState();
+    }
+
+    function clearSlot(slotIdx, event) {
+      if (event) event.stopPropagation();
+      if (selectedCardId === state.slots[slotIdx]) {
+        selectedCardId = null;
+      }
+      state.slots[slotIdx] = null;
+      renderStep1();
+      renderStep2();
+      renderStep3();
+      renderSubmissionSheet();
+      saveState();
+    }
+
+    function renderStep1() {
+      const activeIndices = getActiveSlotIndices();
+      const placedSet = new Set(state.slots.filter(Boolean));
+      const unplaced = WORK_CONDITIONS.filter(c => !placedSet.has(c.id));
+
+      const guidePill = document.getElementById('tap-guide-pill');
+      if (selectedCardId) {
+        const selCond = WORK_CONDITIONS.find(c => c.id === selectedCardId);
+        guidePill.textContent = `【${selCond ? selCond.title : ''}】を選択中 → 枠をタップ！`;
+        guidePill.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-indigo-500 text-white animate-pulse';
+      } else {
+        guidePill.textContent = '上のカードをタップして選択';
+        guidePill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-indigo-200';
+      }
+
+      const poolEl = document.getElementById('card-pool');
+      poolEl.innerHTML = '';
+      document.getElementById('pool-badge').textContent = `残り ${unplaced.length} 枚`;
+
+      if (unplaced.length === 0) {
+        poolEl.innerHTML = `<div class="col-span-3 flex items-center justify-center py-3 text-xs font-extrabold text-emerald-600"><i class="fa-solid fa-circle-check mr-1.5"></i>すべてのカードを配置しました！</div>`;
+      } else {
+        unplaced.forEach(item => {
+          const isSelected = selectedCardId === item.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.draggable = true;
+          btn.ondragstart = (e) => handleDragStart(e, item.id);
+          btn.onclick = (e) => toggleSelectCard(item.id, e);
+          btn.className = `text-left rounded-xl px-2.5 py-1.5 border ${item.cardStyle} ${isSelected ? 'card-selected' : 'hover:brightness-95'} transition flex flex-col justify-center select-none`;
+          btn.innerHTML = `
+            <span class="text-xs font-black text-slate-900 leading-tight block truncate">${item.title}</span>
+            <span class="text-[10px] font-bold text-slate-600 leading-tight mt-0.5 truncate block">${item.desc}</span>
+          `;
+          poolEl.appendChild(btn);
+        });
+      }
+
+      const placeholders = [
+        '1位をタップで配置', '2位をタップで配置', '3位をタップで配置',
+        '4位', '5位', '6位', '7位', '8位',
+        '最下位をタップで配置'
+      ];
+
+      for (let i = 0; i < 9; i++) {
+        const slotEl = document.getElementById(`slot-${i}`);
+        if (!slotEl) continue;
+
+        if (selectedCardId) {
+          slotEl.classList.add('slot-ready');
+        } else {
+          slotEl.classList.remove('slot-ready');
+        }
+
+        const cid = state.slots[i];
+        if (cid) {
+          const item = WORK_CONDITIONS.find(c => c.id === cid);
+          const isSelected = selectedCardId === cid;
+          const posInActive = activeIndices.indexOf(i);
+          const canMoveUp = posInActive > 0;
+          const canMoveDown = posInActive !== -1 && posInActive < activeIndices.length - 1;
+
+          slotEl.innerHTML = `
+            <div draggable="true" ondragstart="handleDragStart(event, '${item.id}')" onclick="handleSlotTap(${i}); event.stopPropagation();"
+                 class="w-full rounded-lg ${item.cardStyle} border ${isSelected ? 'card-selected' : ''} px-2 py-1 flex items-center justify-between gap-1 text-slate-800 shadow-xs cursor-pointer">
+              <div class="truncate">
+                <div class="text-xs font-black text-slate-900 leading-tight truncate">${item.title}</div>
+                <div class="text-[10px] font-bold text-slate-600 leading-tight truncate">${item.desc}</div>
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0" onclick="event.stopPropagation()">
+                <button type="button" onclick="moveSlot(${i}, -1)" ${!canMoveUp ? 'disabled' : ''} title="順位を上げる"
+                        class="w-5 h-5 rounded bg-white/90 hover:bg-indigo-600 hover:text-white disabled:opacity-30 text-slate-700 font-black text-[10px] flex items-center justify-center transition">▲</button>
+                <button type="button" onclick="moveSlot(${i}, 1)" ${!canMoveDown ? 'disabled' : ''} title="順位を下げる"
+                        class="w-5 h-5 rounded bg-white/90 hover:bg-indigo-600 hover:text-white disabled:opacity-30 text-slate-700 font-black text-[10px] flex items-center justify-center transition">▼</button>
+                <button type="button" onclick="clearSlot(${i})" title="はずす"
+                        class="w-5 h-5 rounded bg-white/90 hover:bg-rose-500 hover:text-white text-slate-600 font-black text-[11px] flex items-center justify-center transition">×</button>
+              </div>
+            </div>
+          `;
+        } else {
+          slotEl.innerHTML = `<span class="text-[11px] font-bold opacity-80 pointer-events-none">${placeholders[i]}</span>`;
+        }
+      }
+
+      [0, 8].forEach(idx => {
+        const lbl = document.getElementById(`reason-label-${idx}`);
+        const item = WORK_CONDITIONS.find(c => c.id === state.slots[idx]);
+        lbl.textContent = item ? item.title : '未選択';
+      });
+
+      renderDiagnosisPanel();
+    }
+
+    // ---------------------------------------------------------
+    // 6. 働き方タイプ診断 ＆ 日本型（メンバーシップ型）vs 欧米型（ジョブ型）
+    // ---------------------------------------------------------
+    function computeDiagnosis(slotsArr, mode = 'quick') {
+      const activeIndices = mode === 'quick' ? [0, 1, 2, 8] : [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      const isComplete = activeIndices.every(idx => Boolean(slotsArr[idx]));
+      if (!isComplete) return null;
+
+      const r1 = slotsArr[0];
+      const topIds = [slotsArr[0], slotsArr[1], slotsArr[2]].filter(Boolean);
+      let mTotal = 0;
+      let jTotal = 0;
+      topIds.forEach((id, idx) => {
+        const cond = WORK_CONDITIONS.find(c => c.id === id);
+        if (!cond) return;
+        const weight = idx === 0 ? 2 : 1;
+        mTotal += Math.max(cond.mScore, 0) * weight;
+        jTotal += Math.max(cond.jScore, 0) * weight;
+      });
+
+      const sum = Math.max(mTotal + jTotal, 1);
+      let mPct = Math.round((mTotal / sum) * 100);
+      mPct = Math.min(Math.max(mPct, 15), 85);
+      const jPct = 100 - mPct;
+
+      let typeTitle = 'バランス重視マイペース型';
+      let typeDesc = '収入・働きやすさ・やりがいのバランスをとりながら、納得感を持って働き続けるタイプです。';
+      let ratioNote = '日本型の長期的な安心感と、欧米型の柔軟な働き方の両方をバランスよく重視する相性です。';
+
+      if (r1 === 'ability') {
+        typeTitle = 'スキルアップ自律プロ型';
+        typeDesc = '自分の才能や専門性を活かして成果を出し、正当な評価や高い収入を得たいタイプです！';
+        ratioNote = '職務や成果によって報酬が決まる「欧米型（ジョブ型雇用）」と相性が高い傾向です。';
+      } else if (['passion', 'flexible'].includes(r1)) {
+        typeTitle = 'やりがい情熱クリエイター型';
+        typeDesc = '好きなことや興味のある分野、時間や場所に縛られない柔軟な働き方を大切にするタイプです！';
+        ratioNote = '個人主体の柔軟な働き方を認める「欧米型（ジョブ型雇用）」と相性が高い傾向です。';
+      } else if (['stable', 'lifetime', 'reputation'].includes(r1)) {
+        typeTitle = '安定安心ライフ重視型';
+        typeDesc = '将来の生活の安定や、一つの職場で定年まで長く安心してキャリアを築く基盤を重視するタイプです！';
+        ratioNote = '終身雇用や年功序列を特徴とする「日本型（メンバーシップ型雇用）」と相性が高い傾向です。';
+      } else if (['holiday', 'relocation'].includes(r1)) {
+        typeTitle = 'バランス重視マイペース型';
+        typeDesc = '仕事以外の自由な時間や住み慣れた生活環境など、日々の暮らしの充実を一番に考えるタイプです！';
+        ratioNote = '勤務地限定や休暇制度が整った職場で力を発揮する傾向です。';
+      } else if (r1 === 'white') {
+        typeTitle = '社会信頼・組織調和型';
+        typeDesc = '職場の風通しの良さや信頼できる仲間と協力し合える安心感を何より大切にするタイプです！';
+        ratioNote = 'チームワークや協調性を大切にする職場で力を発揮する傾向です。';
+      }
+
+      return { typeTitle, typeDesc, ratioNote, mPct, jPct };
+    }
+
+    function renderDiagnosisPanel() {
+      const diag = computeDiagnosis(state.slots, state.mode);
+      const statusEl = document.getElementById('diag-status');
+      const bodyEl = document.getElementById('diag-body');
+      const requiredCount = state.mode === 'quick' ? 4 : 9;
+
+      if (!diag) {
+        statusEl.textContent = `${requiredCount}枠完了で自動判定`;
+        statusEl.className = 'text-[11px] font-bold text-slate-500';
+        bodyEl.innerHTML = `
+          <div class="text-center py-3 text-slate-400">
+            <p class="text-xs font-bold leading-relaxed">
+              ${state.mode === 'quick' ? '1位・2位・3位・最下位の4枠' : '全9枠'}を埋めると、<br>あなたの働き方タイプと日本型／欧米型の相性メーターが表示されます！
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      statusEl.textContent = '診断完了！';
+      statusEl.className = 'text-[11px] font-extrabold text-emerald-600';
+      bodyEl.innerHTML = `
+        <div class="animate-fade-in">
+          <h4 class="text-sm sm:text-base font-black text-slate-900 mb-1">${diag.typeTitle}</h4>
+          <p class="text-[11px] text-slate-700 bg-white/90 p-2 rounded-xl border border-indigo-100 mb-2 leading-snug">${diag.typeDesc}</p>
+
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+            <div class="flex justify-between text-[11px] font-black mb-1">
+              <span class="text-blue-700">日本型（メンバーシップ型） ${diag.mPct}%</span>
+              <span class="text-amber-700">欧米型（ジョブ型） ${diag.jPct}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-amber-200 rounded-full overflow-hidden flex mb-1">
+              <div style="width: ${diag.mPct}%" class="bg-blue-600 h-full transition-all duration-500"></div>
+            </div>
+            <p class="text-[10px] text-slate-600 leading-tight">${diag.ratioNote}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 7. STEP 2: 班で話し合い（3〜5人対応・手入力モーダル・トークカード）
+    // ---------------------------------------------------------
+    function addPeerSlot() {
+      if (state.peers.length >= 4) {
+        showToast('自分を含めて最大5人まで追加できます。', 'warning');
+        return;
+      }
+      state.peers.push({
+        id: 'peer_' + Date.now(),
+        name: '',
+        ranks: { 0: '', 1: '', 2: '', 8: '' }
+      });
+      renderStep2();
+      saveState();
+    }
+
+    function removePeerSlot(peerId) {
+      if (state.peers.length <= 2) {
+        showToast('話し合い活動のため、最小3人（自分＋2人）の枠が必要です。', 'warning');
+        return;
+      }
+      state.peers = state.peers.filter(p => p.id !== peerId);
+      renderStep2();
+      saveState();
+    }
+
+    function openPeerModal(peerId) {
+      const idx = state.peers.findIndex(p => p.id === peerId);
+      if (idx === -1) return;
+      editingPeerId = peerId;
+      const peer = state.peers[idx];
+
+      document.getElementById('peer-modal-title').textContent = `メンバー${idx + 2} のランキング入力`;
+      document.getElementById('modal-peer-name').value = peer.name || '';
+
+      [0, 1, 2, 8].forEach(rk => {
+        const sel = document.getElementById(`modal-peer-r${rk}`);
+        sel.innerHTML = [`<option value="">-- 選択してください --</option>`]
+          .concat(WORK_CONDITIONS.map(c => `<option value="${c.id}">${c.title}（${c.desc}）</option>`))
+          .join('');
+        sel.value = peer.ranks[rk] || '';
+      });
+
+      refreshPeerModalSelects();
+      document.getElementById('peer-modal').classList.remove('hidden');
+    }
+
+    function refreshPeerModalSelects() {
+      const keys = [0, 1, 2, 8];
+      const chosen = new Set(keys.map(k => document.getElementById(`modal-peer-r${k}`).value).filter(Boolean));
+
+      keys.forEach(k => {
+        const sel = document.getElementById(`modal-peer-r${k}`);
+        const cur = sel.value;
+        Array.from(sel.options).forEach(opt => {
+          if (!opt.value) return;
+          opt.disabled = (opt.value !== cur && chosen.has(opt.value));
+        });
+      });
+    }
+
+    function closePeerModal() {
+      editingPeerId = null;
+      document.getElementById('peer-modal').classList.add('hidden');
+    }
+
+    function savePeerModal() {
+      if (!editingPeerId) return;
+      const peer = state.peers.find(p => p.id === editingPeerId);
+      if (!peer) return;
+
+      peer.name = document.getElementById('modal-peer-name').value.trim();
+      peer.ranks[0] = document.getElementById('modal-peer-r0').value;
+      peer.ranks[1] = document.getElementById('modal-peer-r1').value;
+      peer.ranks[2] = document.getElementById('modal-peer-r2').value;
+      peer.ranks[8] = document.getElementById('modal-peer-r8').value;
+
+      closePeerModal();
+      renderStep2();
+      saveState();
+      showToast('メンバーのデータを保存しました！', 'success');
+    }
+
+    function buildTalkThemes() {
+      // テーマ1は必ず固定
+      const themes = [
+        {
+          tag: 'まずは全員で発表！',
+          text: 'それぞれの1位と最下位を選んだ理由を順番に発表しよう！'
+        }
+      ];
+
+      // 入力済みメンバーから「1位 vs 最下位のギャップ」や「共通点」を自動検出
+      const allMembers = [
+        {
+          name: state.myName.trim() || '自分',
+          ranks: { 0: state.slots[0], 1: state.slots[1], 2: state.slots[2], 8: state.slots[8] }
+        },
+        ...state.peers.map((p, idx) => ({
+          name: p.name.trim() || `メンバー${idx + 2}`,
+          ranks: p.ranks
+        }))
+      ].filter(m => m.ranks[0] && m.ranks[8]);
+
+      if (allMembers.length >= 2) {
+        let gapAdded = false;
+        for (let i = 0; i < allMembers.length && !gapAdded; i++) {
+          for (let j = 0; j < allMembers.length && !gapAdded; j++) {
+            if (i === j) continue;
+            if (allMembers[i].ranks[0] === allMembers[j].ranks[8]) {
+              const cond = WORK_CONDITIONS.find(c => c.id === allMembers[i].ranks[0]);
+              if (cond) {
+                themes.push({
+                  tag: '価値観のギャップ発見！',
+                  text: `「${cond.title}」を ${allMembers[i].name}さんは1位に、${allMembers[j].name}さんは最下位に選びました。なぜここまで考えが分かれたのだろう？`
+                });
+                gapAdded = true;
+              }
+            }
+          }
+        }
+
+        const topMap = {};
+        allMembers.forEach(m => {
+          [m.ranks[0], m.ranks[1], m.ranks[2]].filter(Boolean).forEach(cid => {
+            topMap[cid] = topMap[cid] || [];
+            topMap[cid].push(m.name);
+          });
+        });
+        const commonEntry = Object.entries(topMap).find(([, names]) => names.length >= 2);
+        if (commonEntry) {
+          const cond = WORK_CONDITIONS.find(c => c.id === commonEntry[0]);
+          if (cond) {
+            themes.push({
+              tag: '班の共通ポイント！',
+              text: `${commonEntry[1].join('さん・')}さんが「${cond.title}」をベスト3に入れています！今の時代にこの条件が重視されるのはなぜだろう？`
+            });
+          }
+        }
+      }
+
+      // モラルジレンマテーマ
+      themes.push(
+        {
+          tag: 'モラルジレンマ①（やりがい vs 収入・休み）',
+          text: 'やりがいは大きいが低収入・残業多めの仕事 vs 興味はないが高収入・定時退社の仕事、どちらを選ぶ？理由も話し合おう！'
+        },
+        {
+          tag: 'モラルジレンマ②（組織全体の利益 vs 自分の生活）',
+          text: 'チームや会社全体の利益のために急な転勤や残業を引き受けるべきか、自分の家庭・プライベートを優先すべきか話し合おう！'
+        },
+        {
+          tag: 'モラルジレンマ③（年功序列 vs 実力主義）',
+          text: '年功序列でみんな守られる仕組み vs 実力主義で成果次第の仕組み、働く人にとって本当に公平なのはどちらだろう？'
+        }
+      );
+
+      return themes;
+    }
+
+    function toggleThemeList() {
+      showAllThemes = !showAllThemes;
+      const listEl = document.getElementById('all-themes-list');
+      const btn = document.getElementById('btn-toggle-themes');
+      if (showAllThemes) {
+        listEl.classList.remove('hidden');
+        btn.textContent = '一覧を閉じる';
+      } else {
+        listEl.classList.add('hidden');
+        btn.textContent = '全テーマ一覧を見る';
+      }
+      renderTalkThemePanel();
+    }
+
+    function renderTalkThemePanel() {
+      const themes = buildTalkThemes();
+      const idx = ((currentThemeIndex % themes.length) + themes.length) % themes.length;
+      const current = themes[idx];
+
+      document.getElementById('talk-theme-badge').textContent = `テーマ ${idx + 1} / ${themes.length}`;
+      document.getElementById('talk-theme-tag').textContent = current.tag;
+      document.getElementById('talk-theme-text').textContent = current.text;
+
+      const listEl = document.getElementById('all-themes-list');
+      if (showAllThemes) {
+        listEl.innerHTML = themes.map((t, i) => `
+          <button type="button" onclick="selectTalkTheme(${i})"
+                  class="text-left p-2.5 rounded-xl border transition ${i === idx ? 'bg-amber-100 border-amber-400' : 'bg-slate-50 border-slate-200 hover:bg-amber-50'}">
+            <span class="text-[10px] font-black text-amber-800 block">テーマ ${i + 1}：${t.tag}</span>
+            <span class="text-xs font-bold text-slate-800 leading-snug block mt-0.5">${t.text}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function selectTalkTheme(i) {
+      currentThemeIndex = i;
+      renderTalkThemePanel();
+    }
+
+    function nextTalkTheme() {
+      const themes = buildTalkThemes();
+      currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+      renderTalkThemePanel();
+    }
+
+    function prevTalkTheme() {
+      const themes = buildTalkThemes();
+      currentThemeIndex = (currentThemeIndex - 1 + themes.length) % themes.length;
+      renderTalkThemePanel();
+    }
+
+    function renderStep2() {
+      const totalCount = 1 + state.peers.length;
+      document.getElementById('member-count-text').textContent = `現在 ${totalCount} 名（3〜5名対応）`;
+
+      const addBtn = document.getElementById('btn-add-peer');
+      if (totalCount >= 5) {
+        addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+
+      const grid = document.getElementById('group-columns-grid');
+      const colClass = totalCount === 3 ? 'lg:grid-cols-3' : totalCount === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4';
+      grid.className = `grid grid-cols-1 sm:grid-cols-2 ${colClass} gap-3`;
+      grid.innerHTML = '';
+
+      const getCondTitle = (cid) => {
+        const c = WORK_CONDITIONS.find(item => item.id === cid);
+        return c ? c.title : '未設定';
+      };
+
+      // 1列目：自分（STEP 1と自動同期）
+      const myNameDisplay = state.myName.trim() || '自分';
+      const myDiag = computeDiagnosis(state.slots, 'quick');
+
+      const myCol = document.createElement('div');
+      myCol.className = 'rounded-2xl p-3 bg-indigo-50/90 border-2 border-indigo-300 shadow-sm flex flex-col justify-between';
+      myCol.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-1.5 pb-2 mb-2 border-b border-indigo-200">
+            <div class="flex items-center gap-1.5 truncate">
+              <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-600 text-white">自分</span>
+              <span class="text-xs sm:text-sm font-black text-slate-900 truncate">${escapeHtml(myNameDisplay)}</span>
+            </div>
+            <span class="text-[10px] font-bold text-indigo-700 bg-white px-2 py-0.5 rounded-lg border border-indigo-200 shrink-0">自動同期</span>
+          </div>
+
+          <div class="space-y-1.5 text-xs">
+            <div class="bg-amber-100/90 border border-amber-300 rounded-xl px-2.5 py-1.5 font-extrabold text-amber-950">
+              <span class="text-[10px] block text-amber-800">👑 1位</span>
+              <span class="truncate block">${getCondTitle(state.slots[0])}</span>
+            </div>
+            <div class="bg-white border border-sky-200 rounded-xl px-2.5 py-1.5 font-bold text-sky-950">
+              <span class="text-[10px] block text-sky-700">🥈 2位</span>
+              <span class="truncate block">${getCondTitle(state.slots[1])}</span>
+            </div>
+            <div class="bg-white border border-sky-200 rounded-xl px-2.5 py-1.5 font-bold text-sky-950">
+              <span class="text-[10px] block text-sky-700">🥉 3位</span>
+              <span class="truncate block">${getCondTitle(state.slots[2])}</span>
+            </div>
+            <div class="bg-rose-100/80 border border-rose-300 rounded-xl px-2.5 py-1.5 font-extrabold text-rose-950">
+              <span class="text-[10px] block text-rose-800">⬇️ 最下位</span>
+              <span class="truncate block">${getCondTitle(state.slots[8])}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-2.5 pt-2 border-t border-indigo-200 text-[11px] font-extrabold text-indigo-900 truncate">
+          ${myDiag ? `タイプ：${myDiag.typeTitle}` : 'STEP 1で順位を配置しよう'}
+        </div>
+      `;
+      grid.appendChild(myCol);
+
+      // 2列目以降：メンバー2〜4（手入力で編集）
+      const canRemove = state.peers.length > 2;
+
+      state.peers.forEach((peer, idx) => {
+        const memberNum = idx + 2;
+        const displayName = peer.name.trim() || `メンバー${memberNum}`;
+        const peerDiag = computeDiagnosis([peer.ranks[0], peer.ranks[1], peer.ranks[2], null, null, null, null, null, peer.ranks[8]], 'quick');
+
+        const col = document.createElement('div');
+        col.className = 'rounded-2xl p-3 bg-white border-2 border-slate-200 hover:border-indigo-300 shadow-sm flex flex-col justify-between transition';
+        col.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-1.5 pb-2 mb-2 border-b border-slate-100">
+              <div class="flex items-center gap-1.5 truncate">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 shrink-0">メンバー${memberNum}</span>
+                <span class="text-xs sm:text-sm font-black text-slate-900 truncate">${escapeHtml(displayName)}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="openPeerModal('${peer.id}')"
+                        class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-[11px] font-extrabold transition">
+                  手入力で編集
+                </button>
+                ${canRemove ? `
+                  <button type="button" onclick="removePeerSlot('${peer.id}')" title="× 削除"
+                          class="px-1.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white text-[11px] font-black flex items-center justify-center transition">
+                    ×
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="space-y-1.5 text-xs">
+              <div class="bg-amber-50/80 border border-amber-200 rounded-xl px-2.5 py-1.5 font-extrabold text-amber-950">
+                <span class="text-[10px] block text-amber-800">👑 1位</span>
+                <span class="truncate block">${getCondTitle(peer.ranks[0])}</span>
+              </div>
+              <div class="bg-sky-50/60 border border-sky-200 rounded-xl px-2.5 py-1.5 font-bold text-sky-950">
+                <span class="text-[10px] block text-sky-700">🥈 2位</span>
+                <span class="truncate block">${getCondTitle(peer.ranks[1])}</span>
+              </div>
+              <div class="bg-sky-50/60 border border-sky-200 rounded-xl px-2.5 py-1.5 font-bold text-sky-950">
+                <span class="text-[10px] block text-sky-700">🥉 3位</span>
+                <span class="truncate block">${getCondTitle(peer.ranks[2])}</span>
+              </div>
+              <div class="bg-rose-50/80 border border-rose-200 rounded-xl px-2.5 py-1.5 font-extrabold text-rose-950">
+                <span class="text-[10px] block text-rose-800">⬇️ 最下位</span>
+                <span class="truncate block">${getCondTitle(peer.ranks[8])}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-2.5 pt-2 border-t border-slate-100 text-[11px] font-extrabold text-slate-600 truncate">
+            ${peerDiag ? `<span class="text-indigo-700">タイプ：${peerDiag.typeTitle}</span>` : '「手入力で編集」から順位を登録'}
+          </div>
+        `;
+        grid.appendChild(col);
+      });
+
+      renderTalkThemePanel();
+    }
+
+    // ---------------------------------------------------------
+    // 8. STEP 3: 会社選び（9社＋マイランキングに基づくおすすめ1社自動判定）
+    // ---------------------------------------------------------
+    function getRecommendedCompanyId() {
+      const hasAny = [state.slots[0], state.slots[1], state.slots[2], state.slots[8]].some(Boolean);
+      if (!hasAny) return null;
+
+      let bestId = null;
+      let bestScore = -999;
+
+      COMPANIES.forEach(comp => {
+        let score = 0;
+        const weights = [
+          { id: state.slots[0], w: 5 },
+          { id: state.slots[1], w: 3 },
+          { id: state.slots[2], w: 2 },
+          { id: state.slots[8], w: -4 }
+        ];
+
+        weights.forEach(({ id, w }) => {
+          if (!id) return;
+          if (comp.tags.includes(id)) score += w;
+          if (comp.tradeoffs.includes(id)) score -= w;
+        });
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestId = comp.id;
+        }
+      });
+
+      return bestId;
+    }
+
+    function selectCompany(compId) {
+      state.selectedCompanyId = compId;
+      renderStep3();
+      renderSubmissionSheet();
+      saveState();
+
+      const comp = COMPANIES.find(c => c.id === compId);
+      if (comp) {
+        showToast(`「${comp.name}」を選択しました！`, 'success');
+      }
+    }
+
+    function renderStep3() {
+      const recommendedId = getRecommendedCompanyId();
+      const grid = document.getElementById('companies-grid');
+      grid.innerHTML = '';
+
+      COMPANIES.forEach((comp, index) => {
+        const isSelected = state.selectedCompanyId === comp.id;
+        const isRecommended = recommendedId === comp.id;
+
+        const card = document.createElement('div');
+        card.onclick = () => selectCompany(comp.id);
+        card.className = `rounded-2xl p-3 border-2 transition flex flex-col justify-between cursor-pointer ${
+          isSelected
+            ? 'bg-indigo-50/90 border-indigo-600 shadow-md ring-2 ring-indigo-300'
+            : isRecommended
+              ? 'bg-amber-50/50 border-amber-400 hover:border-indigo-400 shadow-sm'
+              : 'bg-white border-slate-200 hover:border-indigo-300 shadow-sm'
+        }`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${comp.badgeStyle}">${comp.category}</span>
+              ${isRecommended ? `
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-xs">
+                  ★ あなたのランキングに一番近い！
+                </span>
+              ` : ''}
+            </div>
+
+            <h3 class="text-xs sm:text-sm font-black text-slate-900 mb-1.5 leading-snug">${index + 1}. ${comp.name}</h3>
+
+            <div class="space-y-1 text-[11px]">
+              <div class="bg-emerald-50/90 border border-emerald-200 rounded-lg p-1.5 text-slate-700 leading-snug">
+                <span class="font-black text-emerald-800 block text-[10px]">◎ メリット</span>
+                <span>${comp.pros}</span>
+              </div>
+              <div class="bg-rose-50/90 border border-rose-200 rounded-lg p-1.5 text-slate-700 leading-snug">
+                <span class="font-black text-rose-800 block text-[10px]">△ ジレンマ（注意点）</span>
+                <span>${comp.cons}</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="selectCompany('${comp.id}'); event.stopPropagation();"
+                  class="mt-2.5 w-full py-1.5 rounded-xl font-extrabold text-[11px] transition ${
+                    isSelected
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'bg-slate-100 hover:bg-indigo-600 text-slate-800 hover:text-white'
+                  }">
+            ${isSelected ? '✓ 選択中' : 'この会社を選ぶ'}
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      // 右カラムプレビュー更新
+      const previewEl = document.getElementById('selected-company-preview');
+      const compareNoteEl = document.getElementById('recommendation-compare-note');
+      const selectedComp = COMPANIES.find(c => c.id === state.selectedCompanyId);
+      const recComp = COMPANIES.find(c => c.id === recommendedId);
+
+      if (!selectedComp) {
+        previewEl.innerHTML = `
+          <p class="text-xs text-slate-500 font-bold py-4 text-center">
+            左の9つの選択肢から1社をクリックして選んでください
+          </p>
+        `;
+        compareNoteEl.innerHTML = recComp
+          ? `<span class="text-amber-800"><i class="fa-solid fa-star text-amber-500 mr-1"></i>マイランキングに基づくおすすめ：<strong>${recComp.name}</strong></span>`
+          : `<span>STEP 1でランキングを作ると、あなたに近い会社が自動で判定されます。</span>`;
+      } else {
+        previewEl.innerHTML = `
+          <div>
+            <div class="flex flex-wrap items-center gap-1 mb-1">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${selectedComp.badgeStyle}">${selectedComp.category}</span>
+              ${selectedComp.id === recommendedId ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500 text-white">★ ランキング最接近</span>' : ''}
+            </div>
+            <h4 class="text-sm font-black text-indigo-950 mb-1.5">${selectedComp.name}</h4>
+            <p class="text-[11px] text-emerald-800 font-bold mb-1 leading-snug">◎ ${selectedComp.pros}</p>
+            <p class="text-[11px] text-rose-800 font-bold leading-snug">△ ${selectedComp.cons}</p>
+          </div>
+        `;
+
+        if (recComp) {
+          if (selectedComp.id === recComp.id) {
+            compareNoteEl.innerHTML = `<span class="text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>最初のマイランキングに一番近い会社を選びました！</span>`;
+          } else {
+            compareNoteEl.innerHTML = `<span class="text-indigo-700"><i class="fa-solid fa-shuffle mr-1"></i>おすすめ（${recComp.name}）とは別の会社を選択しました。考えが変わった理由やジレンマの受け止め方も書いてみよう！</span>`;
+          }
+        } else {
+          compareNoteEl.innerHTML = '';
+        }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 9. STEP 4: A4縦1枚 提出シート描画 ＆ 794pxクローンPNG書き出し
+    // ---------------------------------------------------------
+    function renderSubmissionSheet() {
+      const today = new Date();
+      document.getElementById('sheet-date-text').textContent = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日`;
+
+      const cls = state.studentClass.trim() || '＿＿＿＿';
+      const num = state.studentNumber.trim() || '＿＿';
+      const nm = state.myName.trim() || '＿＿＿＿＿＿＿＿';
+      document.getElementById('sheet-student-line').textContent = `クラス：${cls}　番号：${num}　氏名：${nm}`;
+
+      // ランキング欄（均一高さ＆上下2段構成で美しさを統一）
+      const rankContainer = document.getElementById('sheet-ranking-container');
+      const getCondParts = (idx) => {
+        const c = WORK_CONDITIONS.find(item => item.id === state.slots[idx]);
+        return c ? { title: c.title, desc: c.desc } : { title: '未選択', desc: 'STEP 1で選択してください' };
+      };
+
+      if (state.mode === 'quick') {
+        const p0 = getCondParts(0);
+        const p1 = getCondParts(1);
+        const p2 = getCondParts(2);
+        const p8 = getCondParts(8);
+
+        rankContainer.innerHTML = `
+          <div class="bg-amber-100/90 border-2 border-amber-400 rounded-lg px-3 py-2 flex flex-col justify-center">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-black bg-amber-500 text-white px-2 py-0.5 rounded whitespace-nowrap shrink-0">👑 1位・最重要</span>
+              <span class="text-xs font-black text-slate-900 whitespace-nowrap truncate">${p0.title}</span>
+            </div>
+            <p class="text-[11px] font-bold text-slate-700 truncate mt-1">${p0.desc}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-sky-100/80 border border-sky-300 rounded-lg px-2.5 py-2 flex flex-col justify-center">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-black bg-sky-600 text-white px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">🥈 2位</span>
+                <span class="text-xs font-black text-slate-900 whitespace-nowrap truncate">${p1.title}</span>
+              </div>
+              <p class="text-[10px] font-bold text-slate-700 truncate mt-1">${p1.desc}</p>
+            </div>
+            <div class="bg-sky-100/80 border border-sky-300 rounded-lg px-2.5 py-2 flex flex-col justify-center">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-black bg-sky-600 text-white px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">🥉 3位</span>
+                <span class="text-xs font-black text-slate-900 whitespace-nowrap truncate">${p2.title}</span>
+              </div>
+              <p class="text-[10px] font-bold text-slate-700 truncate mt-1">${p2.desc}</p>
+            </div>
+          </div>
+          <div class="bg-rose-100/80 border-2 border-rose-300 rounded-lg px-3 py-2 flex flex-col justify-center">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-black bg-rose-600 text-white px-2 py-0.5 rounded whitespace-nowrap shrink-0">⬇️ 最下位・あまり重視しない</span>
+              <span class="text-xs font-black text-slate-900 whitespace-nowrap truncate">${p8.title}</span>
+            </div>
+            <p class="text-[11px] font-bold text-slate-700 truncate mt-1">${p8.desc}</p>
+          </div>
+        `;
+      } else {
+        const rows = [];
+        for (let i = 0; i < 9; i++) {
+          const rLabel = i === 8 ? '最下位(9位)' : `${i + 1}位`;
+          const part = getCondParts(i);
+          const style = i === 0 ? 'bg-amber-100 border-amber-400 font-black'
+            : i <= 2 ? 'bg-sky-100 border-sky-300 font-extrabold'
+            : i === 8 ? 'bg-rose-100 border-rose-300 font-black'
+            : 'bg-white border-slate-200 font-bold';
+          rows.push(`
+            <div class="border ${style} rounded-md px-2.5 py-1 text-[11px] text-slate-900 flex items-center gap-2">
+              <span class="w-16 shrink-0">${rLabel}</span>
+              <span class="font-black whitespace-nowrap shrink-0">${part.title}</span>
+              <span class="text-[10px] text-slate-600 truncate flex-grow">${part.desc}</span>
+            </div>
+          `);
+        }
+        rankContainer.innerHTML = `<div class="space-y-1">${rows.join('')}</div>`;
+      }
+
+      // 診断欄
+      const diag = computeDiagnosis(state.slots, state.mode);
+      const meterBox = document.getElementById('sheet-diag-meter-box');
+      if (diag) {
+        document.getElementById('sheet-diag-title').textContent = diag.typeTitle;
+        document.getElementById('sheet-diag-desc').textContent = diag.typeDesc;
+        meterBox.innerHTML = `
+          <div class="flex justify-between text-[10px] font-black mb-1">
+            <span class="text-blue-700">日本型 ${diag.mPct}%</span>
+            <span class="text-amber-700">欧米型 ${diag.jPct}%</span>
+          </div>
+          <div class="w-full h-2 bg-amber-200 rounded-full overflow-hidden flex">
+            <div style="width: ${diag.mPct}%" class="bg-blue-600 h-full"></div>
+          </div>
+        `;
+      } else {
+        document.getElementById('sheet-diag-title').textContent = '未診断';
+        document.getElementById('sheet-diag-desc').textContent = 'STEP 1で4枠以上配置すると自動表示されます。';
+        meterBox.innerHTML = `<div class="text-xs font-black text-indigo-950 text-center">日本型 --% ／ 欧米型 --%</div>`;
+      }
+
+      // 理由欄
+      const c0 = WORK_CONDITIONS.find(c => c.id === state.slots[0]);
+      const c8 = WORK_CONDITIONS.find(c => c.id === state.slots[8]);
+      document.getElementById('sheet-reason-head-0').textContent = c0 ? c0.title : '未選択';
+      document.getElementById('sheet-reason-head-8').textContent = c8 ? c8.title : '未選択';
+      document.getElementById('sheet-reason-body-0').textContent = state.reason0.trim() || '（未入力）';
+      document.getElementById('sheet-reason-body-8').textContent = state.reason8.trim() || '（未入力）';
+
+      // 会社選び欄
+      const comp = COMPANIES.find(c => c.id === state.selectedCompanyId);
+      const recId = getRecommendedCompanyId();
+      const matchBadge = document.getElementById('sheet-job-match-badge');
+
+      if (comp) {
+        document.getElementById('sheet-job-title').textContent = `${comp.name}（${comp.category}）`;
+        document.getElementById('sheet-job-pros').textContent = comp.pros;
+        document.getElementById('sheet-job-cons').textContent = comp.cons;
+
+        if (recId && comp.id === recId) {
+          matchBadge.textContent = '★ ランキング最接近の会社を選択';
+          matchBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300';
+        } else {
+          matchBadge.textContent = '話し合い等を経て独自の選択';
+          matchBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200';
+        }
+      } else {
+        document.getElementById('sheet-job-title').textContent = '（STEP 3で未選択）';
+        document.getElementById('sheet-job-pros').textContent = '―';
+        document.getElementById('sheet-job-cons').textContent = '―';
+        matchBadge.textContent = '選択状況：未選択';
+        matchBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-slate-200 text-slate-700';
+      }
+
+      document.getElementById('sheet-job-reason-text').textContent = state.jobReason.trim() || '（未入力）';
+    }
+
+    // 画面幅に関わらず画面外に794px幅のA4クローンを生成してPNG書き出し
+    async function exportSheetAsPNG() {
+      if (typeof html2canvas === 'undefined') {
+        showToast('画像出力ライブラリの読み込みに失敗しました。「印刷 / PDF保存」をご利用ください。', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-export-png');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>画像作成中...</span>';
+
+      let offscreen = null;
+      try {
+        renderSubmissionSheet();
+        const source = document.getElementById('submission-sheet-a4');
+
+        offscreen = document.createElement('div');
+        offscreen.style.position = 'fixed';
+        offscreen.style.left = '-10000px';
+        offscreen.style.top = '0';
+        offscreen.style.width = '794px';
+        offscreen.style.height = 'auto';
+        offscreen.style.overflow = 'visible';
+        offscreen.style.backgroundColor = '#ffffff';
+        offscreen.style.padding = '16px';
+        offscreen.style.zIndex = '-1';
+
+        const clone = source.cloneNode(true);
+        clone.style.width = '100%';
+        clone.style.maxWidth = '100%';
+        clone.style.minHeight = '1123px';
+        clone.style.height = 'auto';
+        clone.style.overflow = 'visible';
+        clone.style.margin = '0';
+        clone.style.boxShadow = 'none';
+
+        clone.querySelectorAll('.sm\\:flex-row').forEach(el => {
+          el.style.display = 'flex';
+          el.style.flexDirection = 'row';
+          el.style.alignItems = 'flex-end';
+          el.style.justifyContent = 'space-between';
+        });
+        clone.querySelectorAll('.md\\:grid-cols-12').forEach(el => {
+          el.style.display = 'grid';
+          el.style.gridTemplateColumns = 'repeat(12, minmax(0, 1fr))';
+        });
+        clone.querySelectorAll('.md\\:col-span-7').forEach(el => {
+          el.style.gridColumn = 'span 7 / span 7';
+        });
+        clone.querySelectorAll('.md\\:col-span-5').forEach(el => {
+          el.style.gridColumn = 'span 5 / span 5';
+        });
+        clone.querySelectorAll('.md\\:grid-cols-2, .sm\\:grid-cols-2').forEach(el => {
+          el.style.display = 'grid';
+          el.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+        });
+
+        offscreen.appendChild(clone);
+        document.body.appendChild(offscreen);
+
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const canvas = await html2canvas(offscreen, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          width: 794,
+          windowWidth: 1024,
+          scrollX: 0,
+          scrollY: 0
+        });
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        const safeName = (state.myName.trim() || '提出シート').replace(/[\\/:*?"<>|]/g, '_');
+        link.download = `働き方価値観レポート_${safeName}.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        showToast('提出シートをA4比率のPNG画像として保存しました！', 'success');
+      } catch (err) {
+        console.error('PNG出力エラー:', err);
+        showToast('画像の保存に失敗しました。「印刷 / PDF保存」をお試しください。', 'warning');
+      } finally {
+        if (offscreen && offscreen.parentNode) {
+          offscreen.parentNode.removeChild(offscreen);
+        }
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 10. リセット処理
+    // ---------------------------------------------------------
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function executeFullReset() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        console.warn('localStorage削除エラー:', e);
+      }
+
+      state = getDefaultState();
+      selectedCardId = null;
+      currentThemeIndex = 0;
+
+      syncAllInputs();
+      applyModeUI();
+      renderStep1();
+      renderStep2();
+      renderStep3();
+      renderSubmissionSheet();
+      closeResetModal();
+      switchStep(1, false);
+      showToast('すべてのデータをリセットしました。', 'info');
+    }
+  </script>
+</body>
+</html>
